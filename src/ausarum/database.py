@@ -482,6 +482,20 @@ class DatabaseWorker(QObject):
 
         self.change_finished.emit("delete", book_id)
 
+    def _delete_all_books(self) -> None:
+        """删除所有书籍记录，仅用于测试。"""
+        if self.connection is None:
+            self.change_error.emit("数据库连接未初始化，无法删除书籍。")
+            return
+
+        try:
+            with self.connection:
+                self.connection.execute("BEGIN IMMEDIATE")
+                self.connection.execute("DELETE FROM books_information")
+        except sqlite3.Error as error:
+            self.change_error.emit(f"删除所有书籍失败：{error}")
+            return
+
     @Slot()
     def close_database(self):
         """关闭数据库连接"""
@@ -493,8 +507,5 @@ class DatabaseWorker(QObject):
 if __name__ == '__main__':
     worker = DatabaseWorker()
     worker.initialize()
-    result = worker._select_one(
-        "SELECT * FROM books_information WHERE book_name=?",
-        ("test(1)",)
-    )
-    print(result.book_id)
+    worker._delete_all_books()  # 删除所有书籍记录，仅用于测试
+    worker.close_database()

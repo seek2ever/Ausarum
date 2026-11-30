@@ -74,9 +74,10 @@ class ScanBookFiles(QWidget):
                 for file_name in files:
                     if file_name.lower().endswith(supported_extensions):
                         book_name, extension = os.path.splitext(file_name)
+                        path = os.path.abspath(os.path.join(root, file_name))
                         scan_info.append({
                             "book_name": book_name,
-                            "book_path": root,
+                            "book_path": path,
                             "book_type": extension.lower(),
                             "add_time": date,
                         })
@@ -98,7 +99,7 @@ class ScanBookFiles(QWidget):
                 ]
                 self.books_scanned.emit(books)
                 self.hide()
-                return
+                return 
 
             reply = QMessageBox.question(
                 self,
